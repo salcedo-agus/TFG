@@ -45,9 +45,9 @@ module rocket_types
         real(8) m_thrust_structure  ! [kg] Thrust structure mass
         real(8) A_thrust_structure  ! [m^2] Thrust structure area
         real(8) L_thrust_structure  ! [m] Thrust structure length
-        real(8) m_aft_skirt     ! [kg] aft skirt mass
-        real(8) A_aft_skirt     ! [m^2] aft structure area
-        real(8) L_aft_skirt     ! [m] aft skirt length
+        real(8) m_aft_skirt         ! [kg] aft skirt mass
+        real(8) A_aft_skirt         ! [m^2] aft structure area
+        real(8) L_aft_skirt         ! [m] aft skirt length
         real(8) m_inter_tank_str    ! [kg] Intertank structure mass
         real(8) A_inter_tank_str    ! [m^2] Intertank structure area
         real(8) L_inter_tank_str    ! [m] Intertank structure length
