@@ -21,3 +21,43 @@ Durante `sub_systems_calculation(Rocket)`, si el volumen de un tanque es menor o
 y se asigna la superficie toroidal `2*pi**2*(Diameter - 2*r)*r`. Este límite es el volumen
 máximo de un toroide anular, que ocurre para `r = Diameter/4`. Para volúmenes superiores se
 conserva la selección esférica o cilíndrica existente.
+
+## Interpolación PCHIP de nodos CSV
+
+El CSV real está en `D:\Facu\TFG\interpolacion para el calculo de CN\` y usa
+las columnas `curva (la/ln),x,y`. El cargador también acepta `grupo` en lugar de
+`curva (la/ln)`; los grupos pueden repetirse y los nodos se ordenan por x.
+
+```csv
+curva (la/ln),x,y
+1/2,0.0723,0.03986
+1/2,0.0862,0.04026
+1,0.1589,0.04257
+```
+
+Desde la carpeta `SRC`, ejecuta el siguiente código en Python o en un archivo `.py`:
+
+```python
+from interpolacion_pchip import (
+    cargar_curvas,
+    interpolar,
+    interpolar_entre_curvas,
+    banda,
+)
+
+curvas = cargar_curvas(
+    r"..\..\interpolacion para el calculo de CN\nodos_interpolacion.csv"
+)
+
+y = interpolar(curvas, "1", 0.6)
+ys = interpolar(curvas, "3", [0.7, 1.0, 1.5])
+y_inf, y, y_sup = banda(curvas, "2", 0.8)  # banda predeterminada: ±0.0005
+
+# Relación intermedia entre las curvas 1/2 y 1, por ejemplo 3/4:
+y_intermedio = interpolar_entre_curvas(curvas, "3/4", 0.6)
+```
+
+Los valores consultados deben estar dentro del rango de x de su grupo; el módulo no
+extrapola. `interpolar` devuelve un número para un x escalar y una lista para varios
+valores. `interpolar_entre_curvas` interpola primero en x para las dos curvas vecinas
+y luego interpola linealmente entre sus valores según la relación l_a/l_n solicitada.
