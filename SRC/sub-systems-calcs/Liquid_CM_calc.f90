@@ -1,5 +1,6 @@
 subroutine first_stage_liquid_center_mass_calculation(Rocket, t_maxq)
     use rocket_types
+    use kepler_torus
     use constants
     implicit none
     type(Rocket_t) Rocket
@@ -24,7 +25,14 @@ subroutine first_stage_liquid_center_mass_calculation(Rocket, t_maxq)
     real(8) phi ! Auxiliary variable
     real(8) R   ! R = Sphere radius (R=D/2)
     ! Toroidal Tank variables
-    
+                ! H 
+    real(8) psi ! psi = Central angle of the wetted circular segment 
+    real(8) phi
+    real(8) kappa 
+    real(8) Major_Radius ! R = major radius from the torus axis to the centre of the tube
+    real(8) err
+    integer iter, ierr
+
     prop_spent = Rocket%stage(1)%m_dot * t_maxq
 
     fuel_spent = prop_spent * Rocket%stage(1)%f_fuel_oxi/(1.d0 + Rocket%stage(1)%f_fuel_oxi)
@@ -34,7 +42,10 @@ subroutine first_stage_liquid_center_mass_calculation(Rocket, t_maxq)
     oxidizer_mass = Rocket%stage(1)%tank(2)%m_liq - oxidizer_spent
 
     liquid_volume(1) = fuel_mass/Rocket%stage(1)%tank(1)%rho_liq
-    liquid_volume(2) = oxidizer_mass/Rocket%stage(1)%tank(2)%rho_liq
+    liquid_volume(2) = oxidizer_mass/Rocket%stage(1)%tank(2)%rho_liqS
+
+    Rocket%stage(1)%tank(1)%liquid_volume_qmax = liquid_volume(1)
+    Rocket%stage(1)%tank(2)%liquid_volume_qmax = liquid_volume(2)
 
     do tank_index=1, 2 ! 1 for fuel, 2 for oxidizer
         if (Rocket%stage(1)%tank(tank_index)%Geometry == 1) then       ! Cylindrical Tank
@@ -67,8 +78,14 @@ subroutine first_stage_liquid_center_mass_calculation(Rocket, t_maxq)
             H = dome_height*(1.d0 + 2.d0*cos((phi+4.d0*pi)/3.d0))
             x_cm_liq(tank_index) = (H*(8.d0*dome_height-3.d0*H))/(4*(3.d0*dome_height-H))
         else if (Rocket%stage(1)%tank(tank_index)%Geometry == 3) then  ! Toroidal Tank 
-            
-            x_cm_liq(tank_index) = 
+            Major_Radius = Rocket%stage(1)%Diameter/2.d0 - Rocket%stage(1)%tank(tank_index)%Circular_section_radius
+            kappa = liquid_volume(tank_index)/(2.d0*pi*Rocket%stage(1)%tank(tank_index)%Circular_section_radius**2)
+            call newton_psi(kappa, 1.0e-12_dp, psi_guess(kappa), 50, psi, iter, err, ierr)
+
+            phi = 0.5d0*psi
+            H   = Rocket%stage(1)%tank(tank_index)%Circular_section_radius*(1.d0 - cos(phi))
+            x_cm_liq(tank_index) = Rocket%stage(1)%tank(tank_index)%Circular_section_radius - 2.d0*Rocket%stage(1)%tank(tank_index)%Circular_section_radius*sin(phi)**3 / (3.d0*(phi - sin(phi)*cos(phi)))
         end if
     end do
-end subroutine
+
+end subroutine first_stage_liquid_center_mass_calculation 
