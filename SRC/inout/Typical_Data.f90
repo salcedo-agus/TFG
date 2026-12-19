@@ -944,12 +944,12 @@ subroutine load_config(fname)
             if (ios /= 0) print *, "WARNING: first_stage_combustion_cycle invalid:", value
 
         case ("second_stage_combustion_cycle")
-            read(value, *, iostat=ios) first_stage_combustion_cycle 
-            if (ios /= 0) print *, "WARNING: first_stage_combustion_cycle invalid:", value
+            read(value, *, iostat=ios) second_stage_combustion_cycle 
+            if (ios /= 0) print *, "WARNING: second_stage_combustion_cycle invalid:", value
 
         case ("third_stage_combustion_cycle")
-            read(value, *, iostat=ios) first_stage_combustion_cycle 
-            if (ios /= 0) print *, "WARNING: first_stage_combustion_cycle invalid:", value
+            read(value, *, iostat=ios) third_stage_combustion_cycle 
+            if (ios /= 0) print *, "WARNING: third_stage_combustion_cycle invalid:", value
 
         case ("diameter_setup")
             read(value, *, iostat=ios) diameter_setup
