@@ -23,6 +23,8 @@ module rocket_types
         real(8) m_insulation  ! [kg] Insulation mass for cryogenic liquids 
 
         logical Spherical     ! Indicates if a tank is spherical
+
+        real(8) liqud_LP_CM_distance ! [m] Distance between tank lower point and liquid CM position
     end type Tank_t
 
     type Stage_t

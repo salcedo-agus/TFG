@@ -88,4 +88,47 @@ subroutine first_stage_liquid_center_mass_calculation(Rocket, t_maxq)
         end if
     end do
 
+    ! ==== FUNCTIONAL CHECK =============
+    do tank_index = 1, 2
+        if (Rocket%stage(1)%tank(tank_index)%Geometry == 1) then       ! Cylindrical Tank
+            dome_height = Rocket%stage(1)%Diameter / (2.d0 * Rocket%stage(1)%tank(tank_index)%dome_AR)
+            if (x_cm_liq(tank_index) < 0.d0) then
+                ! Aviso en caso de que el cm del liquido de negativo
+                print*, "ERROR:", tank_index, "tank negative CM position"
+                x_cm_liq(tank_index) = 0.d0
+            else if (x_cm_liq(tank_index) > dome_height + Rocket%stage(1)%tank(tank_index)%h_cyl/2.d0)
+                ! Aviso en caso de que el cm del liquido este por encima de la mitad del tanque (fisicamente imposible)
+                print*, "ERROR:", tank_index, "tank CM position higher than expected" 
+                x_cm_liq(tank_index) = dome_height + Rocket%stage(1)%tank(tank_index)%h_cyl/2.d0
+            end if
+        else if (Rocket%stage(1)%tank(tank_index)%Geometry == 2) then  ! Spherical Tank
+            dome_height = Rocket%stage(1)%Diameter / (2.d0 * Rocket%stage(1)%tank(tank_index)%dome_AR)
+            if (x_cm_liq(tank_index) < 0.d0) then
+                ! Aviso en caso de que el cm del liquido de negativo
+                print*, "ERROR:", tank_index, "tank negative CM position"
+                x_cm_liq(tank_index) = 0.d0
+            else if (x_cm_liq(tank_index) > dome_height)
+                ! Aviso en caso de que el cm del liquido este por encima de la mitad del tanque (fisicamente imposible)
+                print*, "ERROR:", tank_index, "tank CM position higher than expected" 
+                x_cm_liq(tank_index) = dome_height 
+            end if
+        else if (Rocket%stage(1)%tank(tank_index)%Geometry == 3) then  ! Toroidal Tank
+            if (x_cm_liq(tank_index) < 0.d0) then
+                ! Aviso en caso de que el cm del liquido de negativo
+                print*, "ERROR:", tank_index, "tank negative CM position"
+                x_cm_liq(tank_index) = 0.d0
+            else if (x_cm_liq(tank_index) > Rocket%stage(1)%tank(tank_index)%Circular_section_radius)
+                ! Aviso en caso de que el cm del liquido este por encima de la mitad del tanque (fisicamente imposible)
+                print*, "ERROR:", tank_index, "tank CM position higher than expected" 
+                x_cm_liq(tank_index) = Rocket%stage(1)%tank(tank_index)%Circular_section_radius
+            end if
+        end if
+    end do
+    ! ===================================
+
+    ! == Liquid CM as Rocket variable ===
+    do tank_index=1, 2
+        Rocket%stage(1)%tank(tank_index)%liqud_LP_CM_distance = x_cm_liq(tank_index)
+    end do
+    ! ===================================
 end subroutine first_stage_liquid_center_mass_calculation 
