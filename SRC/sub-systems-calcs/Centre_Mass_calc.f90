@@ -211,5 +211,11 @@ subroutine first_stack_center_mass_calculation(Rocket)
         Mtot = Mtot + aft_skirt(i)%mass      
         Mtot = Mtot + inter_tank_str(i)%mass    
     end do
+    m_Xcm = m_Xcm + forward_skirt%mass * forward_skirt%CM
+    m_Xcm = m_Xcm + Payload%mass       * Payload%CM
+
+    Mtot = Mtot + forward_skirt%mass
+    Mtot = Mtot + Payload%mass
+
     Rocket%first_stack_CM_qmax = m_Xcm/Mtot
 end subroutine
