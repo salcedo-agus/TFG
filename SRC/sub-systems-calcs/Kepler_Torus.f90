@@ -9,8 +9,8 @@ contains
   ! mirrored for kappa > pi/2.
   !---------------------------------------------------------------
   function psi_guess(kappa) result(psi0)
-    real(dp), intent(in) :: kappa
-    real(dp) :: psi0
+    real(8), intent(in) :: kappa
+    real(8) :: psi0
     if (kappa <= 0.5d0*pi) then
       psi0 = (12.d0 * max(kappa, 0.d0))**(1.d0/3.d0)
     else
@@ -22,8 +22,8 @@ contains
   ! g(p) = p - sin(p), with a series for small p to avoid cancellation
   !---------------------------------------------------------------
   pure function p_minus_sin(p) result(g)
-    real(dp), intent(in) :: p
-    real(dp) :: g, p2
+    real(8), intent(in) :: p
+    real(8) :: g, p2
     if (abs(p) < 0.05d0) then
       p2 = p*p
       g = p*p2/6.d0 * (1.d0 - p2/20.d0 * (1.d0 - p2/42.d0 * (1.d0 - p2/72.d0)))
@@ -45,12 +45,12 @@ contains
   !       ierr    0 = converged, 1 = not converged, 2 = kappa out of range
   !---------------------------------------------------------------
   subroutine newton_psi(kappa, tol, psi0, maxit, psi, iter, err, ierr)
-    real(dp), intent(in)  :: kappa, tol, psi0
+    real(8), intent(in)  :: kappa, tol, psi0
     integer,  intent(in)  :: maxit
-    real(dp), intent(out) :: psi, err
+    real(8), intent(out) :: psi, err
     integer,  intent(out) :: iter, ierr
 
-    real(dp) :: target, p, pnew, f, fp
+    real(8) :: target, p, pnew, f, fp
     logical  :: flip
 
     iter = 0
@@ -90,7 +90,7 @@ contains
       pnew = p - f/fp
 
       ! Safeguard: stay inside (0, pi]
-      if (pnew <= 0.0_dp) pnew = 0.5d0*p
+      if (pnew <= 0.d0) pnew = 0.5d0*p
       if (pnew >  pi)     pnew = 0.5d0*(p + pi)
 
       err = abs(pnew - p)

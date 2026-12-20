@@ -27,7 +27,7 @@ subroutine first_stage_liquid_center_mass_calculation(Rocket, t_maxq)
     ! Toroidal Tank variables
                 ! H 
     real(8) psi ! psi = Central angle of the wetted circular segment 
-    real(8) phi
+                ! phi 
     real(8) kappa 
     real(8) Major_Radius ! R = major radius from the torus axis to the centre of the tube
     real(8) err
@@ -42,7 +42,7 @@ subroutine first_stage_liquid_center_mass_calculation(Rocket, t_maxq)
     oxidizer_mass = Rocket%stage(1)%tank(2)%m_liq - oxidizer_spent
 
     liquid_volume(1) = fuel_mass/Rocket%stage(1)%tank(1)%rho_liq
-    liquid_volume(2) = oxidizer_mass/Rocket%stage(1)%tank(2)%rho_liqS
+    liquid_volume(2) = oxidizer_mass/Rocket%stage(1)%tank(2)%rho_liq
 
     Rocket%stage(1)%tank(1)%liquid_volume_qmax = liquid_volume(1)
     Rocket%stage(1)%tank(2)%liquid_volume_qmax = liquid_volume(2)
@@ -60,7 +60,8 @@ subroutine first_stage_liquid_center_mass_calculation(Rocket, t_maxq)
                 x_cm_liq = H*(8.d0*dome_height - 3.d0*H)/(4.d0 *(3.d0*dome_height - H))
             else if (liquid_volume(tank_index) < dome_volume + cylinder_volume) then
                 s = 4.d0*(liquid_volume(tank_index)-dome_volume)/(pi*Rocket%stage(1)%Diameter**2)
-                x_cm_liq = (dome_volume*5.d0*dome_height/8.d0 + pi*Rocket%stage(1)%Diameter**2*s/4.d0*(dome_height+s/2.d0))/liquid_volume(tank_index)
+                x_cm_liq = (dome_volume*5.d0*dome_height/8.d0 + pi*Rocket%stage(1)%Diameter**2*s &
+                    /4.d0*(dome_height+s/2.d0))/liquid_volume(tank_index)
             else if (liquid_volume(tank_index) < 2.d0*dome_volume + cylinder_volume) then 
                 U = total_volume - liquid_volume(tank_index)
                 v = U/(pi/4.d0*Rocket%stage(1)%Diameter**2*dome_height)
@@ -80,11 +81,12 @@ subroutine first_stage_liquid_center_mass_calculation(Rocket, t_maxq)
         else if (Rocket%stage(1)%tank(tank_index)%Geometry == 3) then  ! Toroidal Tank 
             Major_Radius = Rocket%stage(1)%Diameter/2.d0 - Rocket%stage(1)%tank(tank_index)%Circular_section_radius
             kappa = liquid_volume(tank_index)/(2.d0*pi*Rocket%stage(1)%tank(tank_index)%Circular_section_radius**2)
-            call newton_psi(kappa, 1.0e-12_dp, psi_guess(kappa), 50, psi, iter, err, ierr)
+            call newton_psi(kappa, 1.0d-12, psi_guess(kappa), 50, psi, iter, err, ierr)
 
             phi = 0.5d0*psi
             H   = Rocket%stage(1)%tank(tank_index)%Circular_section_radius*(1.d0 - cos(phi))
-            x_cm_liq(tank_index) = Rocket%stage(1)%tank(tank_index)%Circular_section_radius - 2.d0*Rocket%stage(1)%tank(tank_index)%Circular_section_radius*sin(phi)**3 / (3.d0*(phi - sin(phi)*cos(phi)))
+            x_cm_liq(tank_index) = Rocket%stage(1)%tank(tank_index)%Circular_section_radius - &
+                2.d0*Rocket%stage(1)%tank(tank_index)%Circular_section_radius*sin(phi)**3 / (3.d0*(phi - sin(phi)*cos(phi)))
         end if
     end do
 
@@ -96,7 +98,7 @@ subroutine first_stage_liquid_center_mass_calculation(Rocket, t_maxq)
                 ! Aviso en caso de que el cm del liquido de negativo
                 print*, "ERROR:", tank_index, "tank negative CM position"
                 x_cm_liq(tank_index) = 0.d0
-            else if (x_cm_liq(tank_index) > dome_height + Rocket%stage(1)%tank(tank_index)%h_cyl/2.d0)
+            else if (x_cm_liq(tank_index) > dome_height + Rocket%stage(1)%tank(tank_index)%h_cyl/2.d0) then
                 ! Aviso en caso de que el cm del liquido este por encima de la mitad del tanque (fisicamente imposible)
                 print*, "ERROR:", tank_index, "tank CM position higher than expected" 
                 x_cm_liq(tank_index) = dome_height + Rocket%stage(1)%tank(tank_index)%h_cyl/2.d0
@@ -107,7 +109,7 @@ subroutine first_stage_liquid_center_mass_calculation(Rocket, t_maxq)
                 ! Aviso en caso de que el cm del liquido de negativo
                 print*, "ERROR:", tank_index, "tank negative CM position"
                 x_cm_liq(tank_index) = 0.d0
-            else if (x_cm_liq(tank_index) > dome_height)
+            else if (x_cm_liq(tank_index) > dome_height) then
                 ! Aviso en caso de que el cm del liquido este por encima de la mitad del tanque (fisicamente imposible)
                 print*, "ERROR:", tank_index, "tank CM position higher than expected" 
                 x_cm_liq(tank_index) = dome_height 
@@ -117,7 +119,7 @@ subroutine first_stage_liquid_center_mass_calculation(Rocket, t_maxq)
                 ! Aviso en caso de que el cm del liquido de negativo
                 print*, "ERROR:", tank_index, "tank negative CM position"
                 x_cm_liq(tank_index) = 0.d0
-            else if (x_cm_liq(tank_index) > Rocket%stage(1)%tank(tank_index)%Circular_section_radius)
+            else if (x_cm_liq(tank_index) > Rocket%stage(1)%tank(tank_index)%Circular_section_radius) then
                 ! Aviso en caso de que el cm del liquido este por encima de la mitad del tanque (fisicamente imposible)
                 print*, "ERROR:", tank_index, "tank CM position higher than expected" 
                 x_cm_liq(tank_index) = Rocket%stage(1)%tank(tank_index)%Circular_section_radius
