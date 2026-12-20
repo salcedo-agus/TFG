@@ -33,7 +33,10 @@ OBJS := \
     $(BUILD_DIR)/Orbit_calc.o     \
     $(BUILD_DIR)/Thrust_calc.o    \
     $(BUILD_DIR)/Geometry_calc.o  \
-    $(BUILD_DIR)/Sub_Systems_calc.o
+    $(BUILD_DIR)/Sub_Systems_calc.o \
+    $(BUILD_DIR)/Centre_Mass_calc.o \
+    $(BUILD_DIR)/Kepler_Torus.o \
+    $(BUILD_DIR)/Liquid_CM_calc.o
     
 # -- Module search/output flags -----------------------------------------------
 MODFLAGS := -J$(BUILD_DIR) -I$(BUILD_DIR)
@@ -156,12 +159,27 @@ $(BUILD_DIR)/Geometry_calc.o: $(PRE_SIMULATION_DIR)/Geometry_calc.f90 \
     $(BUILD_DIR)/Typical_Data.o $(BUILD_DIR)/Rocket_Types.o
 	$(FC) $(FFLAGS) $(MODFLAGS) -c $< -o $@
 
-# 11. main — depends on Rocket_Types and Typical_Data
+# 11. Sub_Systems_calc.f90 — depends on Rocket_Types and Typical_Data
 $(BUILD_DIR)/Sub_Systems_calc.o: $(SUB_SYSTEMS_DIR)/Sub_Systems_calc.f90 \
     $(BUILD_DIR)/Typical_Data.o $(BUILD_DIR)/Rocket_Types.o $(BUILD_DIR)/Root_Finding.o
 	$(FC) $(FFLAGS) $(MODFLAGS) -c $< -o $@
 
-# 12. main — depends on Rocket_Types and Typical_Data
+# 12. Centre_Mass_calc.f90 - depends on Rocket_Types and Typical_Data
+$(BUILD_DIR)/Centre_Mass_calc.o: $(SUB_SYSTEMS_DIR)/Centre_Mass_calc.f90 \
+    $(BUILD_DIR)/Typical_Data.o $(BUILD_DIR)/Rocket_Types.o
+	$(FC) $(FFLAGS) $(MODFLAGS) -c $< -o $@
+
+# 13. Kepler.Torus.f90 — depends on Typical_Data
+$(BUILD_DIR)/Kepler_Torus.o: $(SUB_SYSTEMS_DIR)/Kepler_Torus.f90 \
+    $(BUILD_DIR)/Typical_Data.o 
+	$(FC) $(FFLAGS) $(MODFLAGS) -c $< -o $@
+
+# 14. Liquid_CM_calc.f90 - depends on Rocket_Types, Typical_Data and Kepler_Torus
+$(BUILD_DIR)/Liquid_CM_calc.o: $(SUB_SYSTEMS_DIR)/Liquid_CM_calc.f90 \
+    $(BUILD_DIR)/Typical_Data.o $(BUILD_DIR)/Rocket_Types.o $(BUILD_DIR)/Kepler_Torus.o
+	$(FC) $(FFLAGS) $(MODFLAGS) -c $< -o $@
+
+# 15. main — depends on Rocket_Types and Typical_Data
 $(BUILD_DIR)/main.o: main.f90 \
     $(BUILD_DIR)/Typical_Data.o $(BUILD_DIR)/Rocket_Types.o
 	$(FC) $(FFLAGS) $(MODFLAGS) -c $< -o $@

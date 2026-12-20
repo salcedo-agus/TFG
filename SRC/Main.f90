@@ -4,6 +4,7 @@ program TFG
     implicit none
     type(Rocket_t) Rocket
     integer i 
+    real(8) t_maxq
 
     call data_entry(Rocket)
 
@@ -18,7 +19,9 @@ program TFG
     call sub_systems_calculation(Rocket) 
 
     !#### CONTROL ###############################
-    !call first_stack_center_mass_calculation(Rocket)
+    t_maxq = 70.d0 ![s] Definido temporalmente aca
+    call first_stage_liquid_center_mass_calculation(Rocket, t_maxq)
+    call first_stack_center_mass_calculation(Rocket)
     
     do i=1, Rocket%number_of_stages
         print*, "==========================================="

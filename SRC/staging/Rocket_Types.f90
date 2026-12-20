@@ -24,7 +24,8 @@ module rocket_types
 
         logical Spherical     ! Indicates if a tank is spherical
 
-        real(8) liqud_LP_CM_distance ! [m] Distance between tank lower point and liquid CM position
+        real(8) liquid_volume_qmax   ! [m^3] Liquid volume at qmax
+        real(8) liqud_LP_CM_distance ! [m] Distance between tank lower point and liquid CM position (at qmax)
     end type Tank_t
 
     type Stage_t
@@ -109,6 +110,7 @@ module rocket_types
         real(8) A_forward_skirt     ! [m^2] Thrust structure area
         real(8) L_forward_skirt     ! [m] Forward skirt length
 
+        real(8) first_stack_CM_qmax ! [m] CM position for the first stack at max q
     end type Rocket_t  
 
     type Element_t
