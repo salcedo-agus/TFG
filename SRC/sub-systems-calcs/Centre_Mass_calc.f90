@@ -89,6 +89,8 @@ subroutine first_stack_center_mass_calculation(Rocket)
                 tank_height = 2.d0*dome_height
             else if (Rocket%stage(i)%tank(tank_index)%Geometry == 3) then  ! Toroidal Tank 
                 tank_height = 2.d0*Rocket%stage(i)%tank(tank_index)%Circular_section_radius
+            else 
+                tank_height = 0.d0 ! Avoids "may be unitialized" warning
             end if
             if (tank_index == 1) then
                 X = X + tank_height
