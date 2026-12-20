@@ -40,9 +40,13 @@ class InterpolacionPchipTests(unittest.TestCase):
         self.assertAlmostEqual(valor - inferior, 0.0005)
         self.assertAlmostEqual(superior - valor, 0.0005)
 
-    def test_rejects_extrapolation(self):
-        with self.assertRaisesRegex(ValueError, "no se extrapola"):
-            interpolar(self.curvas, "1/2", 2.1)
+    def test_clamps_x_outside_curve_domain_to_nearest_endpoint(self):
+        self.assertEqual(interpolar(self.curvas, "2", -0.1), 10.0)
+        self.assertEqual(interpolar(self.curvas, "2", 2.1), 14.0)
+        self.assertEqual(
+            interpolar(self.curvas, "2", [-0.1, 0, 2, 2.1]),
+            [10.0, 10.0, 14.0, 14.0],
+        )
 
     def test_rejects_duplicate_x_values(self):
         self.csv_path.write_text(
@@ -106,7 +110,7 @@ class InterpolacionPchipTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "no se extrapola"):
             interpolar_entre_curvas(self.curvas, "1/4", 1)
 
-    def test_rejects_x_outside_one_neighbor_curve(self):
+    def test_clamps_x_to_each_neighbor_curve_domain(self):
         self.csv_path.write_text(
             "curva (la/ln),x,y\n"
             "1/2,0,0\n1/2,1,1\n"
@@ -114,8 +118,10 @@ class InterpolacionPchipTests(unittest.TestCase):
             encoding="utf-8",
         )
         curvas = cargar_curvas(self.csv_path)
-        with self.assertRaisesRegex(ValueError, "no se extrapola"):
-            interpolar_entre_curvas(curvas, "3/4", 1.5)
+        self.assertAlmostEqual(
+            interpolar_entre_curvas(curvas, "3/4", 1.5),
+            7.0,
+        )
 
 
 if __name__ == "__main__":

@@ -170,15 +170,12 @@ def _curva_y_consultas(
             ) from error
 
     minimo, maximo = float(curva.x[0]), float(curva.x[-1])
+    consultas_ajustadas = []
     for consulta in consultas:
         if not math.isfinite(consulta):
             raise ValueError("Los valores de x deben ser finitos.")
-        if consulta < minimo or consulta > maximo:
-            raise ValueError(
-                f"x={consulta} está fuera del rango [{minimo}, {maximo}] "
-                f"del grupo {grupo!r}; no se extrapola."
-            )
-    return curva, consultas, es_escalar
+        consultas_ajustadas.append(min(max(consulta, minimo), maximo))
+    return curva, consultas_ajustadas, es_escalar
 
 
 def interpolar(
@@ -211,8 +208,9 @@ def interpolar_entre_curvas(
 ) -> float | list[float]:
     """Interpola en x y entre las curvas que encierran la relación l_a/l_n.
 
-    La interpolación entre relaciones es lineal. Se requiere que x esté dentro
-    del rango de ambas curvas vecinas; no se extrapola en ninguno de los ejes.
+    La interpolación entre relaciones es lineal. Los valores de x fuera del
+    rango de una curva se ajustan a su extremo más cercano. No se extrapola en
+    el eje de las relaciones.
     La relación puede darse como número (0.75) o fracción ("3/4").
     """
     objetivo = _valor_relacion(relacion)

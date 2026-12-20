@@ -57,7 +57,9 @@ y_inf, y, y_sup = banda(curvas, "2", 0.8)  # banda predeterminada: ±0.0005
 y_intermedio = interpolar_entre_curvas(curvas, "3/4", 0.6)
 ```
 
-Los valores consultados deben estar dentro del rango de x de su grupo; el módulo no
-extrapola. `interpolar` devuelve un número para un x escalar y una lista para varios
-valores. `interpolar_entre_curvas` interpola primero en x para las dos curvas vecinas
-y luego interpola linealmente entre sus valores según la relación l_a/l_n solicitada.
+Si un valor de x queda fuera del rango de su grupo, se usa el valor del extremo más
+cercano de esa curva; no se extrapola. Las relaciones l_a/l_n fuera del rango de las
+curvas disponibles siguen rechazándose. `interpolar` devuelve un número para un x
+escalar y una lista para varios valores. `interpolar_entre_curvas` interpola primero
+en x para las dos curvas vecinas y luego interpola linealmente entre sus valores
+según la relación l_a/l_n solicitada.
