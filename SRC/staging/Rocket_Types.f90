@@ -112,6 +112,7 @@ module rocket_types
         real(8) L_forward_skirt     ! [m] Forward skirt length
 
         real(8) first_stack_CM_qmax ! [m] CM position for the first stack at max q
+        real(8) TVC_moment          ! [N*m] Maximum TVC moment
     end type Rocket_t  
 
     type Element_t

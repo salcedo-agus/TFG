@@ -22,6 +22,8 @@ program TFG
     t_maxq = 70.d0 ![s] Definido temporalmente aca
     call first_stage_liquid_center_mass_calculation(Rocket, t_maxq)
     call first_stack_center_mass_calculation(Rocket)
+    call TVC_moment_calculation(Rocket)
+
     
     do i=1, Rocket%number_of_stages
         print*, "==========================================="

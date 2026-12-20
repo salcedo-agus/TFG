@@ -20,6 +20,7 @@ GUI_DIR            := gui
 PRE_STAGING_DIR    := pre-staging-calcs
 PRE_SIMULATION_DIR := pre-simulation-calcs
 SUB_SYSTEMS_DIR    := sub-systems-calcs
+CONTROL_DIR        := control-calcs
 
 # -- Object files (compiled individually in dependency order) -----------------
 OBJS := \
@@ -36,7 +37,8 @@ OBJS := \
     $(BUILD_DIR)/Sub_Systems_calc.o \
     $(BUILD_DIR)/Centre_Mass_calc.o \
     $(BUILD_DIR)/Kepler_Torus.o \
-    $(BUILD_DIR)/Liquid_CM_calc.o
+    $(BUILD_DIR)/Liquid_CM_calc.o \
+    $(BUILD_DIR)/TVC_calc.o
     
 # -- Module search/output flags -----------------------------------------------
 MODFLAGS := -J$(BUILD_DIR) -I$(BUILD_DIR)
@@ -179,7 +181,12 @@ $(BUILD_DIR)/Liquid_CM_calc.o: $(SUB_SYSTEMS_DIR)/Liquid_CM_calc.f90 \
     $(BUILD_DIR)/Typical_Data.o $(BUILD_DIR)/Rocket_Types.o $(BUILD_DIR)/Kepler_Torus.o
 	$(FC) $(FFLAGS) $(MODFLAGS) -c $< -o $@
 
-# 15. main — depends on Rocket_Types and Typical_Data
+# 15. TVC_calc.f90 - depends on Rocket_Types and Typical_Data
+$(BUILD_DIR)/TVC_calc.o: $(CONTROL_DIR)/TVC_calc.f90 \
+    $(BUILD_DIR)/Typical_Data.o $(BUILD_DIR)/Rocket_Types.o 
+	$(FC) $(FFLAGS) $(MODFLAGS) -c $< -o $@
+
+# 16. main — depends on Rocket_Types and Typical_Data
 $(BUILD_DIR)/main.o: main.f90 \
     $(BUILD_DIR)/Typical_Data.o $(BUILD_DIR)/Rocket_Types.o
 	$(FC) $(FFLAGS) $(MODFLAGS) -c $< -o $@
