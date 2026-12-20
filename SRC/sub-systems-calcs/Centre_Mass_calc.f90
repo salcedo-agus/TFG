@@ -23,6 +23,8 @@ subroutine first_stack_center_mass_calculation(Rocket)
     real(8) LP_to_CM_distance  ! [m] Element CM position with LP_position as Datum
     real(8) Frustum_den, Frustum_num ! [m] Thin Cone Frustume auxiliary variables 
     real(8) dome_height, tank_height
+    real(8) m_Xcm              ! SUM(mi*X_cmi)
+    real(8) Mtot               ! SUM(mi)
 
     ! This loop defines the elements as point or distributed masses
     do i=1, Rocket%number_of_stages
@@ -57,6 +59,12 @@ subroutine first_stack_center_mass_calculation(Rocket)
         aft_skirt(i)%mass       = Rocket%stage(i)%m_aft_skirt
         inter_tank_str(i)%mass  = Rocket%stage(i)%m_inter_tank_str
     end do
+
+    ! For first stage, mass at qmax is used
+    Fuel(i)%mass            = Rocket%stage(1)%tank(1)%liquid_mass_qmax
+    Oxidizer(i)%mass        = Rocket%stage(1)%tank(2)%liquid_mass_qmax
+    !======================================
+
     forward_skirt%mass = Rocket%m_forward_skirt
     Payload%mass = Rocket%rm_L
 
@@ -167,4 +175,41 @@ subroutine first_stack_center_mass_calculation(Rocket)
             !                                                        interstage str is set at the top of the stage
         end if 
     end do
+
+    ! For first stage, liquid CM position at qmax is used
+    Fuel(1)%CM     = Fuel(1)%LP_Position + Rocket%stage(1)%tank(1)%liqud_LP_CM_distance
+    Oxidizer(1)%CM = Oxidizer(1)%LP_position + Rocket%stage(1)%tank(2)%liqud_LP_CM_distance
+    ! ===================================================
+
+    ! This loop calculates the centre of mass of the first stack
+    m_Xcm = 0.d0
+    Mtot  = 0.d0
+    do i=1, Rocket%number_of_stages
+        m_Xcm = m_Xcm + Engine(i)%mass         *Engine(1)%CM
+        m_Xcm = m_Xcm + Thrust_str(i)%mass     *Thrust_str(i)%CM
+        m_Xcm = m_Xcm + Tank(i,1)%mass         *Tank(i,1)%CM 
+        m_Xcm = m_Xcm + Tank(i,2)%mass         *Tank(i,2)%CM
+        m_Xcm = m_Xcm + Avionics(i)%mass       *Avionics(i)%CM
+        m_Xcm = m_Xcm + Inter_stage_str(i)%mass*Inter_stage_str(i)%CM
+        m_Xcm = m_Xcm + Unpr_str(i)%mass       *Unpr_str(i)%CM
+        m_Xcm = m_Xcm + Wiring(i)%mass         *Wiring(i)%CM
+        m_Xcm = m_Xcm + Fuel(i)%mass           *Fuel(i)%CM
+        m_Xcm = m_Xcm + Oxidizer(i)%mass       *Oxidizer(i)%CM
+        m_Xcm = m_Xcm + aft_skirt(i)%mass      *aft_skirt(i)%CM
+        m_Xcm = m_Xcm + inter_tank_str(i)%mass *inter_tank_str(i)%CM
+        
+        Mtot = Mtot + Engine(i)%mass
+        Mtot = Mtot + Thrust_str(i)%mass
+        Mtot = Mtot + Tank(i,1)%mass         
+        Mtot = Mtot + Tank(i,2)%mass         
+        Mtot = Mtot + Avionics(i)%mass       
+        Mtot = Mtot + Inter_stage_str(i)%mass
+        Mtot = Mtot + Unpr_str(i)%mass       
+        Mtot = Mtot + Wiring(i)%mass         
+        Mtot = Mtot + Fuel(i)%mass           
+        Mtot = Mtot + Oxidizer(i)%mass       
+        Mtot = Mtot + aft_skirt(i)%mass      
+        Mtot = Mtot + inter_tank_str(i)%mass    
+    end do
+    Rocket%first_stack_CM_qmax = m_Xcm/Mtot
 end subroutine
